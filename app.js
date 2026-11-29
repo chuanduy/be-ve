@@ -35,6 +35,10 @@
   const templateBtn = document.getElementById('templateBtn');
   const clearBtn = document.getElementById('clearBtn');
   const saveBtn = document.getElementById('saveBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomResetBtn = document.getElementById('zoomResetBtn');
+  const canvasCard = document.getElementById('canvasCard');
   const templateModal = document.getElementById('templateModal');
   const templateGrid = document.getElementById('templateGrid');
   const closeTemplateModal = document.getElementById('closeTemplateModal');
@@ -61,7 +65,15 @@
     redo: [],
     lastPoint: null,
     holdTimer: null,
-    holdStart: 0
+    holdStart: 0,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    pointers: new Map(),
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    pinchStartPan: { x: 0, y: 0 },
+    pinchStartMid: { x: 0, y: 0 }
   };
 
   function showToast(message) {
@@ -100,13 +112,73 @@
     }
   }
 
+  function clampZoom(z) {
+    return Math.min(4, Math.max(1, z));
+  }
+
+  function applyZoom() {
+    canvasStack.style.transformOrigin = 'center center';
+    canvasStack.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+  }
+
+  function setZoom(nextZoom, center) {
+    const prev = state.zoom;
+    const z = clampZoom(nextZoom);
+    if (center && prev !== z) {
+      const rect = canvasCard.getBoundingClientRect();
+      const cx = center.x - rect.left - rect.width / 2;
+      const cy = center.y - rect.top - rect.height / 2;
+      const ratio = z / prev;
+      state.panX = cx - (cx - state.panX) * ratio;
+      state.panY = cy - (cy - state.panY) * ratio;
+    }
+    state.zoom = z;
+    if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+    applyZoom();
+  }
+
+  function resetZoom() {
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    applyZoom();
+  }
+
   function getPoint(e) {
     const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / dpr) / rect.width,
+      y: (e.clientY - rect.top) * (canvas.height / dpr) / rect.height
+    };
+  }
+
+  function pointerDistance() {
+    const pts = [...state.pointers.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
+  function pointerMidpoint() {
+    const pts = [...state.pointers.values()];
+    if (pts.length < 2) return { x: 0, y: 0 };
+    return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
   }
 
   function beginDraw(e) {
     e.preventDefault();
+    state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (state.pointers.size >= 2) {
+      if (state.drawing) {
+        state.drawing = false;
+        state.lastPoint = null;
+      }
+      state.pinchStartDist = pointerDistance();
+      state.pinchStartZoom = state.zoom;
+      state.pinchStartPan = { x: state.panX, y: state.panY };
+      state.pinchStartMid = pointerMidpoint();
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     state.drawing = true;
     state.lastPoint = getPoint(e);
@@ -126,6 +198,29 @@
   }
 
   function moveDraw(e) {
+    if (state.pointers.has(e.pointerId)) {
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (state.pointers.size >= 2) {
+      e.preventDefault();
+      const dist = pointerDistance();
+      const mid = pointerMidpoint();
+      if (state.pinchStartDist > 0) {
+        const nextZoom = clampZoom(state.pinchStartZoom * (dist / state.pinchStartDist));
+        const rect = canvasCard.getBoundingClientRect();
+        const c0x = state.pinchStartMid.x - rect.left - rect.width / 2;
+        const c0y = state.pinchStartMid.y - rect.top - rect.height / 2;
+        const c1x = mid.x - rect.left - rect.width / 2;
+        const c1y = mid.y - rect.top - rect.height / 2;
+        const ratio = nextZoom / state.pinchStartZoom;
+        state.zoom = nextZoom;
+        state.panX = c1x - (c0x - state.pinchStartPan.x) * ratio;
+        state.panY = c1y - (c0y - state.pinchStartPan.y) * ratio;
+        if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+        applyZoom();
+      }
+      return;
+    }
     if (!state.drawing) return;
     e.preventDefault();
     const point = getPoint(e);
@@ -143,6 +238,14 @@
   }
 
   function endDraw(e) {
+    if (e) state.pointers.delete(e.pointerId);
+    if (state.pointers.size < 2) {
+      state.pinchStartDist = 0;
+    }
+    if (state.pointers.size === 1 && !state.drawing) {
+      // Remaining finger after pinch should not draw unexpectedly.
+      return;
+    }
     if (!state.drawing) return;
     if (e) e.preventDefault();
     state.drawing = false;
@@ -418,6 +521,15 @@
       });
     });
     saveBtn.addEventListener('click', () => openModal(parentGateModal));
+    zoomInBtn.addEventListener('click', () => {
+      const r = canvasCard.getBoundingClientRect();
+      setZoom(state.zoom + 0.25, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    });
+    zoomOutBtn.addEventListener('click', () => {
+      const r = canvasCard.getBoundingClientRect();
+      setZoom(state.zoom - 0.25, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    });
+    zoomResetBtn.addEventListener('click', resetZoom);
     templateBtn.addEventListener('click', () => { renderTemplateGrid(); openModal(templateModal); });
     closeTemplateModal.addEventListener('click', () => closeModal(templateModal));
 

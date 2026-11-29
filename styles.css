@@ -43,9 +43,31 @@ button { font: inherit; }
   flex: 1;
   min-height: 0;
   padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
+.zoom-bar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.zoom-btn {
+  border: 2px solid rgba(0,0,0,0.08);
+  background: #fff;
+  color: var(--text);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 18px;
+  font-weight: 800;
+  min-width: 56px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.zoom-btn:active { transform: scale(0.97); }
 .canvas-card {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   background: var(--card);
   border-radius: 28px;
   box-shadow: var(--shadow);

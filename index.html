@@ -24,6 +24,11 @@
     </header>
 
     <main class="canvas-wrap">
+      <div class="zoom-bar" aria-label="Phóng to thu nhỏ">
+        <button class="zoom-btn" id="zoomOutBtn" aria-label="Thu nhỏ">➖</button>
+        <button class="zoom-btn" id="zoomResetBtn" aria-label="Vừa màn hình">Vừa</button>
+        <button class="zoom-btn" id="zoomInBtn" aria-label="Phóng to">➕</button>
+      </div>
       <div class="canvas-card" id="canvasCard">
         <div class="canvas-stack" id="canvasStack">
           <img id="templateImage" class="template-image" alt="" draggable="false">
@@ -54,15 +59,6 @@
         </button>
         <button class="tool-btn success" id="saveBtn" aria-label="Lưu ảnh">
           <span class="tool-icon">💾</span><span>Lưu</span>
-        </button>
-        <button class="tool-btn" id="zoomInBtn" aria-label="Phóng to">
-          <span class="tool-icon">➕</span><span>Phóng to</span>
-        </button>
-        <button class="tool-btn" id="zoomOutBtn" aria-label="Thu nhỏ">
-          <span class="tool-icon">➖</span><span>Thu nhỏ</span>
-        </button>
-        <button class="tool-btn" id="zoomResetBtn" aria-label="Vừa màn hình">
-          <span class="tool-icon">🔍</span><span>Vừa</span>
         </button>
       </div>
 

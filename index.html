@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#4A90D9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bé Vẽ">
+  <title>Bé Vẽ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Bé Vẽ</h1>
+        <p id="templateName" class="subtitle">Trang trắng</p>
+      </div>
+      <div class="topbar-icon" aria-hidden="true">🎨</div>
+    </header>
+
+    <main class="canvas-wrap">
+      <div class="canvas-card" id="canvasCard">
+        <div class="canvas-stack" id="canvasStack">
+          <img id="templateImage" class="template-image" alt="" draggable="false">
+          <canvas id="drawCanvas"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <section class="toolbar" aria-label="Công cụ vẽ">
+      <div class="tool-row">
+        <button class="tool-btn active" data-tool="pen" id="penBtn" aria-label="Bút">
+          <span class="tool-icon">✏️</span><span>Bút</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" id="eraserBtn" aria-label="Tẩy">
+          <span class="tool-icon">🧽</span><span>Tẩy</span>
+        </button>
+        <button class="tool-btn" id="templateBtn" aria-label="Chọn mẫu">
+          <span class="tool-icon">🖼️</span><span>Mẫu</span>
+        </button>
+        <button class="tool-btn" id="undoBtn" aria-label="Hoàn tác" disabled>
+          <span class="tool-icon">↩️</span><span>Hoàn tác</span>
+        </button>
+        <button class="tool-btn" id="redoBtn" aria-label="Làm lại" disabled>
+          <span class="tool-icon">↪️</span><span>Làm lại</span>
+        </button>
+        <button class="tool-btn danger" id="clearBtn" aria-label="Xóa hết">
+          <span class="tool-icon">🗑️</span><span>Xóa</span>
+        </button>
+        <button class="tool-btn success" id="saveBtn" aria-label="Lưu ảnh">
+          <span class="tool-icon">💾</span><span>Lưu</span>
+        </button>
+      </div>
+
+      <div class="option-row">
+        <div class="palette" id="palette" aria-label="Màu sắc"></div>
+        <div class="divider"></div>
+        <div class="sizes" id="sizes" aria-label="Cỡ nét"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal hidden" id="templateModal" role="dialog" aria-modal="true" aria-label="Chọn tranh mẫu">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Chọn tranh mẫu</h2>
+        <button class="close-btn" id="closeTemplateModal" aria-label="Đóng">Đóng</button>
+      </div>
+      <div class="template-grid" id="templateGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <div class="confirm-icon" id="confirmIcon">❓</div>
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" id="confirmCancel">Không</button>
+        <button class="confirm-btn ok" id="confirmOk">Có</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="parentGateModal" role="dialog" aria-modal="true" aria-label="Dành cho người lớn">
+    <div class="confirm-card">
+      <div class="confirm-icon">🔒</div>
+      <h2>Dành cho người lớn</h2>
+      <p>Giữ nút bên dưới 3 giây để lưu tranh.</p>
+      <div class="hold-wrap">
+        <div class="hold-progress" id="holdProgress"></div>
+        <button class="hold-btn" id="holdBtn">Giữ để tiếp tục</button>
+      </div>
+      <button class="confirm-btn cancel" id="closeParentGate">Đóng</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

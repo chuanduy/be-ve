@@ -65,6 +65,7 @@ button { font: inherit; }
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 .zoom-btn:active { transform: scale(0.97); }
+.zoom-btn.active { background: #e8f2ff; border-color: var(--blue); color: #1d4ed8; }
 .canvas-card {
   flex: 1;
   min-height: 0;
@@ -211,6 +212,9 @@ button { font: inherit; }
   position: relative; z-index: 1; width: 100%; height: 100%; border: none; background: transparent;
   font-size: 18px; font-weight: 900; color: #111;
 }
+.app.toolbar-collapsed .toolbar { display: none !important; }
+.app.toolbar-collapsed .canvas-wrap { padding-bottom: 14px; }
+
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
   background: rgba(17,24,39,0.92); color: #fff; padding: 14px 20px; border-radius: 16px; font-weight: 700; z-index: 200;

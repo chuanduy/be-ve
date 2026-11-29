@@ -38,6 +38,8 @@
   const zoomInBtn = document.getElementById('zoomInBtn');
   const zoomOutBtn = document.getElementById('zoomOutBtn');
   const zoomResetBtn = document.getElementById('zoomResetBtn');
+  const toggleToolbarBtn = document.getElementById('toggleToolbarBtn');
+  const appEl = document.querySelector('.app');
   const canvasCard = document.getElementById('canvasCard');
   const templateModal = document.getElementById('templateModal');
   const templateGrid = document.getElementById('templateGrid');
@@ -530,6 +532,12 @@
       setZoom(state.zoom - 0.25, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
     });
     zoomResetBtn.addEventListener('click', resetZoom);
+    toggleToolbarBtn.addEventListener('click', () => {
+      const collapsed = appEl.classList.toggle('toolbar-collapsed');
+      toggleToolbarBtn.classList.toggle('active', collapsed);
+      toggleToolbarBtn.setAttribute('aria-label', collapsed ? 'Hiện công cụ' : 'Ẩn công cụ');
+      setTimeout(() => resizeCanvas(true), 50);
+    });
     templateBtn.addEventListener('click', () => { renderTemplateGrid(); openModal(templateModal); });
     closeTemplateModal.addEventListener('click', () => closeModal(templateModal));
 
